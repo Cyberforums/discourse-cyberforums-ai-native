@@ -1,6 +1,16 @@
 plugins:
   cyberforums_ai_native_enabled:
     default: true
+    client: true
+  cyberforums_ai_native_cocobook_propose_enabled:
+    default: true
+    client: true
+  cyberforums_ai_native_cocobook_endpoint:
+    default: "https://mcp.cocobook.com/v1/docs/agent"
+    client: false
+  cyberforums_ai_native_cocobook_pat:
+    default: ""
+    secret: true
     client: false
   cyberforums_ai_native_noindex_tag:
     default: "ai-noindex"

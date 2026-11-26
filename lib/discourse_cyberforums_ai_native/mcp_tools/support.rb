@@ -3,12 +3,18 @@
 module DiscourseCyberforumsAiNative
   module McpTools
     module Support
+      EXCLUDED_CATEGORY_IDS = [3, 23, 56, 64].freeze
+
       DEFAULT_NOISE_PATTERNS = [
         /\A(?:category:\d+|order:\w+|in:\w+|status:\w+|#\S+)(?:\s+(?:category:\d+|order:\w+|in:\w+|status:\w+|#\S+))*\z/i,
         /\A\s*\z/,
       ].freeze
 
       module_function
+
+      def excluded_category_id?(category_id)
+        EXCLUDED_CATEGORY_IDS.include?(category_id.to_i)
+      end
 
       def noindex_tag_name
         SiteSetting.cyberforums_ai_native_noindex_tag.to_s.strip.presence || "ai-noindex"
@@ -24,7 +30,7 @@ module DiscourseCyberforumsAiNative
       end
 
       def public_categories_scope(guardian)
-        Category.secured(guardian).where(read_restricted: false)
+        Category.secured(guardian).where(read_restricted: false).where.not(id: EXCLUDED_CATEGORY_IDS)
       end
 
       def public_listable_topics_scope(guardian, exclude_tags: [noindex_tag_name])
@@ -33,10 +39,25 @@ module DiscourseCyberforumsAiNative
             .listable_topics
             .secured(guardian)
             .where(archetype: Archetype.default)
+            .where.not(category_id: EXCLUDED_CATEGORY_IDS)
             .joins(:category)
             .where(categories: { read_restricted: false })
 
         exclude_tagged_topics(scope, exclude_tags)
+      end
+
+      def resolve_public_category_ids(guardian, category_slug)
+        slug = category_slug.to_s.strip
+        return nil if slug.empty?
+
+        category = public_categories_scope(guardian).find_by("LOWER(slug) = ?", slug.downcase)
+        if category.nil?
+          raise DiscourseMcp::ToolError,
+                I18n.t("cyberforums_ai_native.errors.category_not_found")
+        end
+
+        [category.id] +
+          public_categories_scope(guardian).where(parent_category_id: category.id).pluck(:id)
       end
 
       def exclude_tagged_topics(scope, tag_names)

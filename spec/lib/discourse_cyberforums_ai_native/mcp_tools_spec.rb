@@ -41,11 +41,13 @@ describe DiscourseCyberforumsAiNative::McpTools do
   end
 
   describe "DiscourseMcp.registry registration" do
-    it "registers all 3 read-only tools without monkey-patching core" do
+    it "registers all 5 read-only tools without monkey-patching core" do
       %w[
         cyberforums_catalog
         cyberforums_solved_search
         cyberforums_doc_candidates
+        cyberforums_top_voted_requests
+        cyberforums_bug_pulse
       ].each do |tool_name|
         primitive = DiscourseMcp.registry.find(:tool, tool_name)
         expect(primitive).to be_present
@@ -222,6 +224,125 @@ describe DiscourseCyberforumsAiNative::McpTools do
       terms = result[:zero_hit_queries].map { |q| q[:term] }
       expect(terms).to include("deerlogin oidc pkce")
       expect(terms).not_to include("category:62 order:latest")
+    end
+  end
+
+  describe DiscourseCyberforumsAiNative::McpTools::TopVotedRequests do
+    fab!(:resolved_tag) { Fabricate(:tag, name: "status-resolved") }
+    fab!(:planned_tag) { Fabricate(:tag, name: "status-planned") }
+
+    it "rejects unauthorized regular users" do
+      ctx = instance_double(DiscourseMcp::RequestContext, user: user, guardian: user.guardian)
+      expect do
+        described_class.call(arguments: {}, request_context: ctx)
+      end.to raise_error(DiscourseMcp::ToolError)
+    end
+
+    it "returns public non-resolved requests and excludes private and ai-noindex topics" do
+      req_topic =
+        Fabricate(
+          :topic,
+          title: "Add MotuCloud batch export",
+          category: public_category,
+          tags: [planned_tag],
+          like_count: 14,
+        )
+      Fabricate(:post, topic: req_topic, raw: "Please add batch export support.")
+
+      resolved_topic =
+        Fabricate(
+          :topic,
+          title: "Already resolved request",
+          category: public_category,
+          tags: [resolved_tag],
+          like_count: 99,
+        )
+      Fabricate(:post, topic: resolved_topic, raw: "Resolved.")
+
+      noindex_topic =
+        Fabricate(
+          :topic,
+          title: "Noindex internal request",
+          category: public_category,
+          tags: [noindex_tag],
+          like_count: 88,
+        )
+      Fabricate(:post, topic: noindex_topic, raw: "Internal.")
+
+      private_topic =
+        Fabricate(:topic, title: "Private manager request", category: private_category, like_count: 77)
+      Fabricate(:post, topic: private_topic, raw: "Secret.")
+
+      ctx =
+        instance_double(
+          DiscourseMcp::RequestContext,
+          user: group_member,
+          guardian: group_member.guardian,
+        )
+      result =
+        described_class.call(
+          arguments: { "category_slug" => "motucloud", "days" => 90 },
+          request_context: ctx,
+        ).fetch(:structuredContent)
+
+      ids = result[:requests].map { |r| r[:topic_id] }
+      expect(ids).to include(req_topic.id)
+      expect(ids).not_to include(resolved_topic.id, noindex_topic.id, private_topic.id)
+      expect(%w[topic_voting likes_fallback]).to include(result[:meta][:vote_source])
+    end
+  end
+
+  describe DiscourseCyberforumsAiNative::McpTools::BugPulse do
+    fab!(:bug_tag) { Fabricate(:tag, name: "bug") }
+    fab!(:oss_tag) { Fabricate(:tag, name: "oss") }
+
+    it "summarizes public bug topics and excludes private/noindex topics" do
+      old_bug =
+        Fabricate(
+          :topic,
+          title: "Public unanswered bug",
+          category: public_category,
+          tags: [bug_tag, oss_tag],
+          created_at: 20.hours.ago,
+        )
+      Fabricate(:post, topic: old_bug, raw: "Bug details")
+
+      noindex_bug =
+        Fabricate(
+          :topic,
+          title: "Hidden bug",
+          category: public_category,
+          tags: [bug_tag, noindex_tag],
+          created_at: 20.hours.ago,
+        )
+      Fabricate(:post, topic: noindex_bug, raw: "Hidden")
+
+      private_bug =
+        Fabricate(
+          :topic,
+          title: "Private bug",
+          category: private_category,
+          tags: [bug_tag],
+          created_at: 20.hours.ago,
+        )
+      Fabricate(:post, topic: private_bug, raw: "Private")
+
+      ctx =
+        instance_double(
+          DiscourseMcp::RequestContext,
+          user: group_member,
+          guardian: group_member.guardian,
+        )
+      result =
+        described_class.call(
+          arguments: { "category_slug" => "motucloud", "days" => 30, "unanswered_hours" => 12 },
+          request_context: ctx,
+        ).fetch(:structuredContent)
+
+      expect(result[:summary][:total_bugs]).to eq(1)
+      expect(result[:summary][:unanswered_over_threshold]).to eq(1)
+      expect(result[:unanswered_bugs].map { |b| b[:topic_id] }).to eq([old_bug.id])
+      expect(result[:top_cooccurring_tags].map { |t| t[:tag] }).to include("oss")
     end
   end
 end

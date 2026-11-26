@@ -1,0 +1,25 @@
+zh_CN:
+  js:
+    cyberforums_ai_native:
+      doc_proposal:
+        action_button: "推送到酷可文档审核队列"
+        action_button_pushed: "已推送酷可提案 #%{proposal_id}"
+        modal_title: "推送已解决贴文到酷可文档审核队列"
+        modal_subtitle: "所有提案固定以 auto_apply=false 进入酷可文档人工 Diff 审核队列，不会绕过审核直接发布。"
+        close_label: "关闭"
+        loading: "正在生成 7 段脱敏排障草稿..."
+        not_eligible: "当前贴文暂不符合酷可文档提案条件。"
+        redaction_summary: "已自动执行脱敏（共 %{total} 处）：邮箱 %{email} / 手机号 %{phone} / IP %{ip} / 密钥 %{secret}"
+        title_label: "文档提案标题"
+        book_slug_label: "目标酷可书目 Slug"
+        book_slug_hint: "已按产品目录自动匹配，可根据实际归属修改目标书目 slug。"
+        markdown_label: "7 段排障标准 Markdown 预览（支持微调）"
+        pat_missing_notice: "当前尚未在插件设置中配置酷可文档 PAT（cyberforums_ai_native_cocobook_pat），暂无法直连推送。请先复制下方脱敏草稿，或配置 PAT 后再一键提交。"
+        submit_button: "提交到酷可审核队列"
+        submitting_button: "正在提交..."
+        copy_button: "复制脱敏草稿"
+        copied_button: "已复制脱敏草稿"
+        copy_failed: "自动复制失败，请手动全选下方 Markdown 内容复制。"
+        submit_success: "提案已成功进入酷可文档人工 Diff 审核队列，并已为本帖添加 ai-doc-candidate 标签。"
+        proposal_id_label: "提案编号"
+        open_review_queue: "前往酷可审核队列查看"

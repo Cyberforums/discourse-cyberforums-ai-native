@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 # name: discourse-cyberforums-ai-native
-# about: Native Discourse MCP read-only composite tools for Cyberforums (catalog, solved search, doc candidates).
+# about: Native Discourse MCP read-only composite tools (catalog, solved search, doc candidates, top voted requests, bug pulse) and staff CocoBook Docs proposal workflow for Cyberforums.
 # meta_topic_id:
-# version: 0.1.0
+# version: 0.2.0
 # authors: WenPai / Cyberforums Engineering
 # url: https://feicode.com/Cyberforums/discourse-cyberforums-ai-native
 # required_version: 2026.11.0
@@ -15,9 +15,26 @@ module ::DiscourseCyberforumsAiNative
   DOC_CANDIDATES_SCOPE = "mcp:cyberforums:doc-candidates:read"
 end
 
+require_relative "lib/discourse_cyberforums_ai_native/engine"
+
+# Must remain top-level (outside after_initialize) so Discourse compiles and ships the stylesheet.
+register_asset "stylesheets/ai-native-doc-proposal.scss"
+
 after_initialize do
   require_relative "lib/discourse_cyberforums_ai_native/catalog_config"
+  require_relative "lib/discourse_cyberforums_ai_native/redactor"
+  require_relative "lib/discourse_cyberforums_ai_native/proposal_builder"
+  require_relative "lib/discourse_cyberforums_ai_native/cocobook_client"
   require_relative "lib/discourse_cyberforums_ai_native/mcp_tools"
+  require_relative "app/controllers/discourse_cyberforums_ai_native/doc_proposals_controller"
+
+  register_topic_custom_field_type("cocobook_proposal_id", :string)
+
+  add_to_serializer(
+    :topic_view,
+    :cocobook_proposal_id,
+    include_condition: -> { scope.is_staff? },
+  ) { object.topic.custom_fields["cocobook_proposal_id"] }
 
   register_mcp_tool(
     "cyberforums_catalog",
@@ -154,6 +171,104 @@ after_initialize do
     },
     output_schema: DiscourseCyberforumsAiNative::McpTools::DocCandidates::OUTPUT_SCHEMA,
     required_scopes: DiscourseCyberforumsAiNative::McpTools::DocCandidates::REQUIRED_SCOPES,
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    risk: :read,
+    availability: -> { SiteSetting.cyberforums_ai_native_enabled },
+  )
+
+  register_mcp_tool(
+    "cyberforums_top_voted_requests",
+    title: "Cyberforums top voted feature requests",
+    description:
+      "Staff/authorized-group only: ranks public, non-noindex Cyberforums feature request topics by topic voting count (with safe like_count fallback) and excludes status-resolved by default.",
+    implementation: DiscourseCyberforumsAiNative::McpTools::TopVotedRequests,
+    input_schema: {
+      type: "object",
+      properties: {
+        category_slug: {
+          type: "string",
+          maxLength: 100,
+          description: "Optional public category slug to scope the requests.",
+        },
+        days: {
+          type: "integer",
+          minimum: 1,
+          maximum: 365,
+          default: 90,
+          description: "Lookback window in days (1-365).",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 30,
+          default: 15,
+          description: "Maximum number of topics to return (1-30).",
+        },
+        include_resolved: {
+          type: "boolean",
+          default: false,
+          description: "Include topics tagged status-resolved.",
+        },
+      },
+      additionalProperties: false,
+    },
+    output_schema: DiscourseCyberforumsAiNative::McpTools::TopVotedRequests::OUTPUT_SCHEMA,
+    required_scopes: DiscourseCyberforumsAiNative::McpTools::TopVotedRequests::REQUIRED_SCOPES,
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    risk: :read,
+    availability: -> { SiteSetting.cyberforums_ai_native_enabled },
+  )
+
+  register_mcp_tool(
+    "cyberforums_bug_pulse",
+    title: "Cyberforums public bug pulse",
+    description:
+      "Staff/authorized-group only: summarizes public, non-noindex bug-tagged topics by category, lists oldest unanswered bugs exceeding the hour threshold, and reports top co-occurring tags.",
+    implementation: DiscourseCyberforumsAiNative::McpTools::BugPulse,
+    input_schema: {
+      type: "object",
+      properties: {
+        category_slug: {
+          type: "string",
+          maxLength: 100,
+          description: "Optional public category slug to scope the bug report.",
+        },
+        days: {
+          type: "integer",
+          minimum: 1,
+          maximum: 90,
+          default: 30,
+          description: "Lookback window in days (1-90).",
+        },
+        unanswered_hours: {
+          type: "integer",
+          minimum: 1,
+          maximum: 168,
+          default: 12,
+          description: "Minimum hours without a human reply to flag as unanswered (1-168).",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 30,
+          default: 15,
+          description: "Maximum oldest unanswered bug topics to list (1-30).",
+        },
+      },
+      additionalProperties: false,
+    },
+    output_schema: DiscourseCyberforumsAiNative::McpTools::BugPulse::OUTPUT_SCHEMA,
+    required_scopes: DiscourseCyberforumsAiNative::McpTools::BugPulse::REQUIRED_SCOPES,
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,

@@ -1,0 +1,228 @@
+.cf-ai-doc-trigger-wrap {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.cf-ai-doc-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--primary-low-mid);
+  background: var(--secondary);
+  color: var(--primary);
+  font-size: var(--font-down-1);
+}
+
+.cf-ai-doc-trigger:hover {
+  background: var(--primary-very-low);
+  border-color: var(--primary-medium);
+}
+
+.cf-ai-doc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.52);
+}
+
+.cf-ai-doc-panel {
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--secondary);
+  color: var(--primary);
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius-large, 8px);
+  box-shadow: var(--shadow-modal, 0 12px 32px rgba(0, 0, 0, 0.24));
+  overflow: hidden;
+}
+
+.cf-ai-doc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--primary-low);
+  background: var(--primary-very-low);
+}
+
+.cf-ai-doc-header__copy {
+  min-width: 0;
+}
+
+.cf-ai-doc-title {
+  margin: 0;
+  font-size: var(--font-up-1);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.cf-ai-doc-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: var(--font-down-1);
+  color: var(--primary-high);
+  line-height: 1.45;
+}
+
+.cf-ai-doc-close {
+  flex-shrink: 0;
+  color: var(--primary-medium);
+}
+
+.cf-ai-doc-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cf-ai-doc-loading {
+  padding: 1.5rem 0;
+  text-align: center;
+  color: var(--primary-high);
+}
+
+.cf-ai-doc-redaction-bar {
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--d-border-radius, 6px);
+  border: 1px solid var(--primary-low);
+  background: var(--primary-very-low);
+  font-size: var(--font-down-1);
+  color: var(--primary-high);
+}
+
+.cf-ai-doc-alert {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--d-border-radius, 6px);
+  font-size: var(--font-down-1);
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.cf-ai-doc-alert__line {
+  margin: 0.2rem 0;
+}
+
+.cf-ai-doc-alert--warn {
+  background: var(--highlight-low);
+  border-color: var(--highlight-medium);
+  color: var(--primary);
+}
+
+.cf-ai-doc-alert--error {
+  background: var(--danger-low);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.cf-ai-doc-alert--success {
+  background: var(--success-low);
+  border-color: var(--success);
+  color: var(--primary);
+}
+
+.cf-ai-doc-code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: var(--primary-very-low);
+  color: var(--primary);
+  font-family: var(--d-font-family--monospace, monospace);
+}
+
+.cf-ai-doc-review-link {
+  color: var(--tertiary);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.cf-ai-doc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cf-ai-doc-label {
+  font-size: var(--font-down-1);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.cf-ai-doc-hint {
+  font-size: var(--font-down-2);
+  color: var(--primary-medium);
+}
+
+.cf-ai-doc-input,
+.cf-ai-doc-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--primary-low-mid);
+  border-radius: var(--d-border-radius, 6px);
+  background: var(--secondary);
+  color: var(--primary);
+  font-size: var(--font-0);
+}
+
+.cf-ai-doc-textarea {
+  font-family: var(--d-font-family--monospace, monospace);
+  font-size: var(--font-down-1);
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 220px;
+}
+
+.cf-ai-doc-input:focus,
+.cf-ai-doc-textarea:focus {
+  outline: none;
+  border-color: var(--tertiary);
+}
+
+.cf-ai-doc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--primary-low);
+  background: var(--primary-very-low);
+}
+
+.cf-ai-doc-sr-only {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@media screen and (max-width: 640px) {
+  .cf-ai-doc-overlay {
+    padding: 0.5rem;
+  }
+
+  .cf-ai-doc-panel {
+    max-height: 94vh;
+  }
+
+  .cf-ai-doc-header,
+  .cf-ai-doc-body,
+  .cf-ai-doc-footer {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+}

@@ -1,10 +1,13 @@
 en:
   site_settings:
-    cyberforums_ai_native_enabled: "Enable Cyberforums AI-native read-only MCP extension tools (cyberforums_catalog, cyberforums_solved_search, cyberforums_doc_candidates)."
+    cyberforums_ai_native_enabled: "Enable Cyberforums AI-native MCP extension tools (catalog, solved search, doc candidates, top voted requests, bug pulse) and staff CocoBook proposal workflow."
+    cyberforums_ai_native_cocobook_propose_enabled: "Enable the staff one-click push to CocoBook Docs human review queue on eligible public Solved topics."
+    cyberforums_ai_native_cocobook_endpoint: "HTTPS MCP Agent endpoint for submitting CocoBook Docs proposals (default: https://mcp.cocobook.com/v1/docs/agent)."
+    cyberforums_ai_native_cocobook_pat: "CocoBook Docs Agent PAT token (secret; required for server-side submission to the human Diff review queue)."
     cyberforums_ai_native_noindex_tag: "Tag name used to exclude topics from AI retrieval and doc candidate feeds (default: ai-noindex)."
     cyberforums_ai_native_doc_candidate_tag: "Tag name marking high-priority topics for CocoBook Docs feedback (default: ai-doc-candidate)."
     cyberforums_ai_native_doc_synced_tag: "Tag name marking topics already synced to CocoBook Docs (default: ai-doc-synced)."
-    cyberforums_ai_native_doc_candidates_allowed_groups: "Groups permitted to call cyberforums_doc_candidates (default: staff)."
+    cyberforums_ai_native_doc_candidates_allowed_groups: "Groups permitted to call staff/agent MCP analytics tools (cyberforums_doc_candidates, cyberforums_top_voted_requests, cyberforums_bug_pulse)."
     cyberforums_ai_native_cocobook_mcp_url: "Public read-only CocoBook Docs MCP gateway URL."
     cyberforums_ai_native_cocobook_docs_base_url: "Base URL of CocoBook Docs (used to build per-book llms.txt and SKILL.md links)."
     cyberforums_ai_native_catalog_json: "Optional JSON mapping overriding default product category metadata (keyed by slug or category ID)."
@@ -13,5 +16,7 @@ en:
     errors:
       category_not_found: "Requested public category was not found or is not accessible."
       solved_plugin_disabled: "Discourse Solved plugin is not enabled on this site."
-      doc_candidates_forbidden: "You are not authorized to access documentation candidates (staff or permitted group required)."
+      doc_candidates_forbidden: "You are not authorized to access this Cyberforums AI tool (staff or permitted group required)."
       invalid_query: "Search query must not be blank."
+      topic_not_eligible: "This topic is not eligible for CocoBook Docs proposal submission (%{reason})."
+      cocobook_pat_missing: "CocoBook PAT (cyberforums_ai_native_cocobook_pat) is not configured in site settings. Configure it first or copy the redacted draft."

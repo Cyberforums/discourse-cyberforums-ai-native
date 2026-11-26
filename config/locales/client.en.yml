@@ -1,0 +1,25 @@
+en:
+  js:
+    cyberforums_ai_native:
+      doc_proposal:
+        action_button: "Push to CocoBook Review Queue"
+        action_button_pushed: "CocoBook Proposal #%{proposal_id}"
+        modal_title: "Push Solved Topic to CocoBook Docs Review Queue"
+        modal_subtitle: "Proposals always enter the human Diff review queue (auto_apply=false) and are never published directly."
+        close_label: "Close"
+        loading: "Generating redacted 7-section troubleshooting draft..."
+        not_eligible: "This topic is currently not eligible for CocoBook Docs submission."
+        redaction_summary: "Automatic redaction applied (total %{total}): Email %{email} / Phone %{phone} / IP %{ip} / Secret %{secret}"
+        title_label: "Proposal Title"
+        book_slug_label: "Target CocoBook Book Slug"
+        book_slug_hint: "Auto-matched from product catalog; edit if another CocoBook book is more appropriate."
+        markdown_label: "7-Section Troubleshooting Markdown Preview (Editable)"
+        pat_missing_notice: "CocoBook PAT (cyberforums_ai_native_cocobook_pat) is not configured yet. You can copy the redacted draft now or configure PAT in plugin settings for one-click submission."
+        submit_button: "Submit to CocoBook Review Queue"
+        submitting_button: "Submitting..."
+        copy_button: "Copy Redacted Draft"
+        copied_button: "Copied to Clipboard"
+        copy_failed: "Unable to copy automatically; please select and copy the Markdown text manually."
+        submit_success: "Proposal submitted to CocoBook human Diff review queue."
+        proposal_id_label: "Proposal ID"
+        open_review_queue: "Open CocoBook Review Queue"
