@@ -1,0 +1,17 @@
+en:
+  site_settings:
+    cyberforums_ai_native_enabled: "Enable Cyberforums AI-native read-only MCP extension tools (cyberforums_catalog, cyberforums_solved_search, cyberforums_doc_candidates)."
+    cyberforums_ai_native_noindex_tag: "Tag name used to exclude topics from AI retrieval and doc candidate feeds (default: ai-noindex)."
+    cyberforums_ai_native_doc_candidate_tag: "Tag name marking high-priority topics for CocoBook Docs feedback (default: ai-doc-candidate)."
+    cyberforums_ai_native_doc_synced_tag: "Tag name marking topics already synced to CocoBook Docs (default: ai-doc-synced)."
+    cyberforums_ai_native_doc_candidates_allowed_groups: "Groups permitted to call cyberforums_doc_candidates (default: staff)."
+    cyberforums_ai_native_cocobook_mcp_url: "Public read-only CocoBook Docs MCP gateway URL."
+    cyberforums_ai_native_cocobook_docs_base_url: "Base URL of CocoBook Docs (used to build per-book llms.txt and SKILL.md links)."
+    cyberforums_ai_native_catalog_json: "Optional JSON mapping overriding default product category metadata (keyed by slug or category ID)."
+    cyberforums_ai_native_search_noise_patterns: "Regex patterns excluded from zero-hit search gap reports (e.g., automated filter queries like category:62 order:latest)."
+  cyberforums_ai_native:
+    errors:
+      category_not_found: "Requested public category was not found or is not accessible."
+      solved_plugin_disabled: "Discourse Solved plugin is not enabled on this site."
+      doc_candidates_forbidden: "You are not authorized to access documentation candidates (staff or permitted group required)."
+      invalid_query: "Search query must not be blank."

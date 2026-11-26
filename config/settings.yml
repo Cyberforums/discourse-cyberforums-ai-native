@@ -1,0 +1,31 @@
+plugins:
+  cyberforums_ai_native_enabled:
+    default: true
+    client: false
+  cyberforums_ai_native_noindex_tag:
+    default: "ai-noindex"
+    client: false
+  cyberforums_ai_native_doc_candidate_tag:
+    default: "ai-doc-candidate"
+    client: false
+  cyberforums_ai_native_doc_synced_tag:
+    default: "ai-doc-synced"
+    client: false
+  cyberforums_ai_native_doc_candidates_allowed_groups:
+    type: group_list
+    default: "3"
+    client: false
+  cyberforums_ai_native_cocobook_mcp_url:
+    default: "https://mcp.cocobook.com/v1/docs"
+    client: false
+  cyberforums_ai_native_cocobook_docs_base_url:
+    default: "https://docs.cocobook.com"
+    client: false
+  cyberforums_ai_native_catalog_json:
+    default: ""
+    textarea: true
+    client: false
+  cyberforums_ai_native_search_noise_patterns:
+    type: list
+    default: "^(?:category:\\d+|order:\\w+|in:\\w+|status:\\w+|#\\S+)(?:\\s+(?:category:\\d+|order:\\w+|in:\\w+|status:\\w+|#\\S+))*$|^\\s*$"
+    client: false

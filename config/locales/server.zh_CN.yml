@@ -1,0 +1,17 @@
+zh_CN:
+  site_settings:
+    cyberforums_ai_native_enabled: "启用赛博论坛 AI 原生只读 MCP 扩展工具（cyberforums_catalog / cyberforums_solved_search / cyberforums_doc_candidates）。"
+    cyberforums_ai_native_noindex_tag: "排除出 AI 检索与知识反哺的标签名称（默认 ai-noindex）。"
+    cyberforums_ai_native_doc_candidate_tag: "标记为优先反哺酷可文档的候选标签名称（默认 ai-doc-candidate）。"
+    cyberforums_ai_native_doc_synced_tag: "已同步至酷可文档的排除标签名称（默认 ai-doc-synced）。"
+    cyberforums_ai_native_doc_candidates_allowed_groups: "允许调用 cyberforums_doc_candidates 工具的用户组（默认仅限管理员与版主 staff）。"
+    cyberforums_ai_native_cocobook_mcp_url: "酷可文档公开只读 MCP 网关地址。"
+    cyberforums_ai_native_cocobook_docs_base_url: "酷可文档站根地址（用于拼接单书 llms.txt 与 SKILL.md 链接）。"
+    cyberforums_ai_native_catalog_json: "可选：自定义产品板块五维映射 JSON（覆盖默认映射，键为分类 slug 或 ID）。"
+    cyberforums_ai_native_search_noise_patterns: "零命中搜索词过滤的正则列表（用于排除机器脚本或纯筛选条件噪声，如 category:62 order:latest）。"
+  cyberforums_ai_native:
+    errors:
+      category_not_found: "未找到指定的公开分类或无访问权限。"
+      solved_plugin_disabled: "站点未启用 Discourse Solved 插件。"
+      doc_candidates_forbidden: "无权访问文档反哺候选列表（仅限 staff 或授权组）。"
+      invalid_query: "搜索关键词不能为空。"
