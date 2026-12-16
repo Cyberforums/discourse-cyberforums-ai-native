@@ -283,4 +283,117 @@ class V02UnitTest < Minitest::Test
     refute support.excluded_category_id?(6)
     refute support.excluded_category_id?(15)
   end
+
+  def test_doc_candidates_filters_restricted_tags_via_visible_tag_names
+    cat = V02Category.new(6, "MotuCloud", "motucloud", nil, "", 5, false)
+    author = V02User.new(11, "alice", [])
+    guardian = V02Guardian.new(V02User.new(2, "ailab", [48]), false)
+    now = Time.now.utc
+
+    public_tag = V02Tag.new(10, "wordpress")
+    secret_tag = V02Tag.new(99, "staff-only-secret")
+    topic = V02Topic.new(
+      901, "Public solved topic", "public-solved", 6, cat, "regular", true, nil,
+      [public_tag, secret_tag], author, 12, 100, 3, now - 3600, {}, 0
+    )
+    topic.define_singleton_method(:read_attribute) do |attr|
+      case attr
+      when :solved_post_number then 2
+      when :solved_accepted_at then now - 1800
+      else super(attr)
+      end
+    end
+
+    fake_scope = Object.new
+    %i[joins where includes select order limit].each do |m|
+      fake_scope.define_singleton_method(m) { |*| fake_scope }
+    end
+    fake_scope.define_singleton_method(:to_a) { [topic] }
+
+    support = DiscourseCyberforumsAiNative::McpTools::Support
+    orig_scope = support.method(:public_listable_topics_scope)
+    helpers = DiscourseMcp::ToolHelpers
+    had_vti = helpers.respond_to?(:visible_tag_ids)
+    orig_vti = had_vti ? helpers.method(:visible_tag_ids) : nil
+
+    begin
+      support.define_singleton_method(:public_listable_topics_scope) { |*| fake_scope }
+      helpers.define_singleton_method(:visible_tag_ids) { |_topics, _g| [10] }
+
+      rows = DiscourseCyberforumsAiNative::McpTools::DocCandidates.send(
+        :fetch_solved_candidates,
+        guardian: guardian,
+        since: now - 86_400,
+        limit: 10,
+        excluded_tags: [],
+      )
+
+      assert_equal 1, rows.length
+      assert_equal ["wordpress"], rows.first[:tags]
+      refute_includes rows.first[:tags], "staff-only-secret"
+    ensure
+      support.define_singleton_method(:public_listable_topics_scope, orig_scope)
+      if had_vti
+        helpers.define_singleton_method(:visible_tag_ids, orig_vti)
+      else
+        helpers.singleton_class.remove_method(:visible_tag_ids)
+      end
+    end
+  end
+
+  def test_doc_proposals_find_topic_enforces_guardian_ensure_can_see
+    unless defined?(::ApplicationController)
+      Object.const_set(:ApplicationController, Class.new do
+        def self.requires_plugin(_); end
+        def self.before_action(*); end
+      end)
+    end
+    unless Discourse.const_defined?(:NotFound)
+      Discourse.const_set(:NotFound, Class.new(StandardError))
+    end
+    unless Discourse.const_defined?(:InvalidAccess)
+      Discourse.const_set(:InvalidAccess, Class.new(StandardError))
+    end
+    unless defined?(::Topic)
+      Object.const_set(:Topic, Class.new)
+    end
+
+    require_relative "../../app/controllers/discourse_cyberforums_ai_native/doc_proposals_controller"
+
+    restricted_topic = Object.new
+    fake_rel = Object.new
+    fake_rel.define_singleton_method(:find_by) { |id:| id == 77 ? restricted_topic : nil }
+
+    had_includes = ::Topic.respond_to?(:includes)
+    orig_includes = had_includes ? ::Topic.method(:includes) : nil
+    begin
+      ::Topic.define_singleton_method(:includes) { |*| fake_rel }
+
+      ctrl = DiscourseCyberforumsAiNative::DocProposalsController.new
+      ctrl.define_singleton_method(:params) { { topic_id: "77" } }
+      blocking_guardian = Object.new
+      blocking_guardian.define_singleton_method(:ensure_can_see!) do |_record|
+        raise Discourse::InvalidAccess
+      end
+      ctrl.define_singleton_method(:guardian) { blocking_guardian }
+
+      assert_raises(Discourse::InvalidAccess) do
+        ctrl.send(:find_topic!)
+      end
+
+      allowing_guardian = Object.new
+      seen = nil
+      allowing_guardian.define_singleton_method(:ensure_can_see!) { |record| seen = record }
+      ctrl.define_singleton_method(:guardian) { allowing_guardian }
+
+      assert_same restricted_topic, ctrl.send(:find_topic!)
+      assert_same restricted_topic, seen
+    ensure
+      if had_includes
+        ::Topic.define_singleton_method(:includes, orig_includes)
+      else
+        ::Topic.singleton_class.remove_method(:includes)
+      end
+    end
+  end
 end

@@ -123,14 +123,28 @@ module DiscourseCyberforumsAiNative
             seen[t.id] = true
           end
 
+        visible_tag_ids =
+          if defined?(DiscourseMcp::ToolHelpers) &&
+               DiscourseMcp::ToolHelpers.respond_to?(:visible_tag_ids)
+            DiscourseMcp::ToolHelpers.visible_tag_ids(unique_topics, guardian)
+          else
+            nil
+          end
+
+        visible_tags_by_topic_id =
+          unique_topics.each_with_object({}) do |t, map|
+            map[t.id] = Support.visible_tag_names(t, guardian, visible_tag_ids)
+          end
+
         ranked =
           unique_topics.sort_by do |t|
-            explicit = t.tags.any? { |tag| tag.name.downcase == candidate_tag } ? 0 : 1
+            explicit =
+              visible_tags_by_topic_id[t.id].any? { |name| name.downcase == candidate_tag } ? 0 : 1
             [explicit, -t.like_count.to_i, -t.views.to_i]
           end
 
         ranked.first(limit).map do |topic|
-          tag_names = topic.tags.map(&:name)
+          tag_names = visible_tags_by_topic_id[topic.id]
           post_num = topic.read_attribute(:solved_post_number)
           accepted_at = topic.read_attribute(:solved_accepted_at)
           cat_meta = topic.category ? CatalogConfig.metadata_for(topic.category) : {}

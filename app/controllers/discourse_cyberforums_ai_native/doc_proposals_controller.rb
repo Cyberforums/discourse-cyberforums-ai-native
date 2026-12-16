@@ -88,6 +88,7 @@ module DiscourseCyberforumsAiNative
       topic = Topic.includes(:category, :tags).find_by(id: topic_id)
       raise Discourse::NotFound if topic.nil?
 
+      guardian.ensure_can_see!(topic)
       topic
     end
 
