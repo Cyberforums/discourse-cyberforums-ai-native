@@ -5,10 +5,11 @@ require "set"
 module DiscourseCyberforumsAiNative
   module McpTools
     class BugPulse
-      REQUIRED_SCOPES = [DiscourseMcp::Scopes::CONTENT_READ].freeze
+      REQUIRED_SCOPES = [DiscourseCyberforumsAiNative::DOC_CANDIDATES_SCOPE].freeze
       MAX_DAYS = 90
       MAX_UNANSWERED_HOURS = 168
       MAX_LIMIT = 30
+      MAX_TOPICS_SCAN = 1000
       TOP_TAGS_LIMIT = 10
       BUG_TAG = "bug"
       RESOLVED_TAG = "status-resolved"
@@ -70,6 +71,7 @@ module DiscourseCyberforumsAiNative
             days: DiscourseMcp::OutputSchema::INTEGER,
             unanswered_hours: DiscourseMcp::OutputSchema::INTEGER,
             excluded_tag: DiscourseMcp::OutputSchema::STRING,
+            truncated: DiscourseMcp::OutputSchema::BOOLEAN,
             generated_at: DiscourseMcp::OutputSchema::STRING,
           ),
         )
@@ -100,7 +102,14 @@ module DiscourseCyberforumsAiNative
           scope = scope.where(category_id: allowed_cat_ids)
         end
 
-        raw_topics = scope.includes(:category, :tags, :user).distinct.to_a
+        raw_topics =
+          scope
+            .includes(:category, :tags, :user)
+            .distinct
+            .order("topics.created_at DESC")
+            .limit(MAX_TOPICS_SCAN)
+            .to_a
+        truncated = raw_topics.length >= MAX_TOPICS_SCAN
         visible_topics = raw_topics.select { |t| guardian.can_see?(t) }
 
         solved_topic_ids = fetch_solved_topic_ids(visible_topics.map(&:id))
@@ -134,6 +143,7 @@ module DiscourseCyberforumsAiNative
             days: days,
             unanswered_hours: unanswered_hours,
             excluded_tag: Support.noindex_tag_name,
+            truncated: truncated,
             generated_at: now.iso8601,
           },
         )

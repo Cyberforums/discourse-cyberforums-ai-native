@@ -3,7 +3,7 @@
 module DiscourseCyberforumsAiNative
   module McpTools
     class TopVotedRequests
-      REQUIRED_SCOPES = [DiscourseMcp::Scopes::CONTENT_READ].freeze
+      REQUIRED_SCOPES = [DiscourseCyberforumsAiNative::DOC_CANDIDATES_SCOPE].freeze
       MAX_LIMIT = 30
       MAX_DAYS = 365
       EXCERPT_CHARS = 300

@@ -19,6 +19,27 @@ class V02UnitTest < Minitest::Test
     uri = client.validate_endpoint!("https://mcp.cocobook.com/v1/docs/agent")
     assert_equal "https", uri.scheme
     assert_equal "mcp.cocobook.com", uri.host
+
+    # Fail closed when configured_endpoint is blank (no self-validating tautology)
+    orig_endpoint = SiteSetting.cyberforums_ai_native_cocobook_endpoint
+    begin
+      SiteSetting.cyberforums_ai_native_cocobook_endpoint = ""
+      assert_raises(DiscourseCyberforumsAiNative::CocobookClient::ConfigError) do
+        client.validate_endpoint!("https://evil.example.com/v1/docs/agent")
+      end
+      assert_raises(DiscourseCyberforumsAiNative::CocobookClient::ConfigError) do
+        client.submit_proposal(
+          proposed_html: "<p>x</p>",
+          proposed_name: "X",
+          proposed_summary: "S",
+          endpoint: "https://evil.example.com/v1/docs/agent",
+          pat: "cb_pat_valid_token_1234",
+          http_executor: ->(*) { flunk "must not execute HTTP when configured_endpoint is blank" },
+        )
+      end
+    ensure
+      SiteSetting.cyberforums_ai_native_cocobook_endpoint = orig_endpoint
+    end
   end
 
   def test_cocobook_client_enforces_auto_apply_false_and_sends_valid_rpc
@@ -123,7 +144,7 @@ class V02UnitTest < Minitest::Test
   def test_top_voted_requests_schema_scopes_and_likes_fallback_items
     tool = DiscourseCyberforumsAiNative::McpTools::TopVotedRequests
 
-    assert_equal [DiscourseMcp::Scopes::CONTENT_READ], tool::REQUIRED_SCOPES
+    assert_equal [DiscourseCyberforumsAiNative::DOC_CANDIDATES_SCOPE], tool::REQUIRED_SCOPES
     assert_equal "object", tool::OUTPUT_SCHEMA[:type]
     assert_equal false, tool::OUTPUT_SCHEMA[:additionalProperties]
     assert_equal %w[requests meta], tool::OUTPUT_SCHEMA[:required]
@@ -189,7 +210,7 @@ class V02UnitTest < Minitest::Test
   def test_bug_pulse_aggregates_by_category_unanswered_and_cooccurring_tags
     tool = DiscourseCyberforumsAiNative::McpTools::BugPulse
 
-    assert_equal [DiscourseMcp::Scopes::CONTENT_READ], tool::REQUIRED_SCOPES
+    assert_equal [DiscourseCyberforumsAiNative::DOC_CANDIDATES_SCOPE], tool::REQUIRED_SCOPES
     assert_equal "object", tool::OUTPUT_SCHEMA[:type]
     assert_equal false, tool::OUTPUT_SCHEMA[:additionalProperties]
     assert_equal %w[summary by_category unanswered_bugs top_cooccurring_tags meta],
@@ -272,6 +293,49 @@ class V02UnitTest < Minitest::Test
     regular_ctx = Struct.new(:guardian).new(V02Guardian.new(V02User.new(9, "guest", [10]), false))
     assert_raises(DiscourseMcp::ToolError) do
       tool.call(arguments: {}, request_context: regular_ctx)
+    end
+  end
+
+  def test_bug_pulse_enforces_hard_limit_1000_and_reports_truncated
+    tool = DiscourseCyberforumsAiNative::McpTools::BugPulse
+    assert_equal 1000, tool::MAX_TOPICS_SCAN
+    assert_includes tool::OUTPUT_SCHEMA[:properties][:meta][:required], "truncated"
+
+    cat_a = V02Category.new(6, "MotuCloud", "motucloud", nil, "", 10, false)
+    u1 = V02User.new(1, "user1", [])
+    now = Time.now.utc
+    topics_batch = Array.new(1000) do |idx|
+      V02Topic.new(
+        10_000 + idx, "Bug #{idx}", "bug-#{idx}", 6, cat_a, "regular", true, nil,
+        [V02Tag.new(1, "bug")], u1, 0, 5, 1, now - (24 * 3600), {}, 0
+      )
+    end
+
+    applied_limit = nil
+    fake_scope = Object.new
+    %i[where joins includes distinct order].each do |m|
+      fake_scope.define_singleton_method(m) { |*| fake_scope }
+    end
+    fake_scope.define_singleton_method(:limit) do |n|
+      applied_limit = n
+      fake_scope
+    end
+    fake_scope.define_singleton_method(:to_a) { topics_batch.first(applied_limit || 0) }
+
+    support = DiscourseCyberforumsAiNative::McpTools::Support
+    orig_scope = support.method(:public_listable_topics_scope)
+    staff_guardian = V02Guardian.new(V02User.new(1, "admin", [3]), true)
+    staff_ctx = Struct.new(:guardian).new(staff_guardian)
+
+    begin
+      support.define_singleton_method(:public_listable_topics_scope) { |*| fake_scope }
+      res = tool.call(arguments: { "days" => 90, "limit" => 5 }, request_context: staff_ctx)
+      meta = res[:structuredContent][:meta]
+      assert_equal 1000, applied_limit
+      assert_equal true, meta[:truncated]
+      assert_equal 1000, res[:structuredContent][:summary][:total_bugs]
+    ensure
+      support.define_singleton_method(:public_listable_topics_scope, orig_scope)
     end
   end
 

@@ -40,17 +40,19 @@ module DiscourseCyberforumsAiNative
       end
 
       expected_raw = allowed_endpoint.to_s.strip
-      unless expected_raw.empty?
-        expected_uri =
-          begin
-            URI.parse(expected_raw)
-          rescue URI::InvalidURIError
-            raise ConfigError, "Configured CocoBook endpoint URL is invalid"
-          end
+      if expected_raw.empty?
+        raise ConfigError, "Configured CocoBook endpoint URL is blank"
+      end
 
-        unless expected_uri.is_a?(URI::HTTPS) && expected_uri.host.to_s.downcase == uri.host.to_s.downcase
-          raise ConfigError, "Target host does not match configured CocoBook endpoint host"
+      expected_uri =
+        begin
+          URI.parse(expected_raw)
+        rescue URI::InvalidURIError
+          raise ConfigError, "Configured CocoBook endpoint URL is invalid"
         end
+
+      unless expected_uri.is_a?(URI::HTTPS) && expected_uri.host.to_s.downcase == uri.host.to_s.downcase
+        raise ConfigError, "Target host does not match configured CocoBook endpoint host"
       end
 
       uri
@@ -128,7 +130,7 @@ module DiscourseCyberforumsAiNative
       cleaned_pat = pat.to_s.strip
       raise ConfigError, "CocoBook PAT is not configured" if cleaned_pat.empty?
 
-      uri = validate_endpoint!(endpoint, allowed_endpoint: configured_endpoint.empty? ? endpoint : configured_endpoint)
+      uri = validate_endpoint!(endpoint, allowed_endpoint: configured_endpoint)
 
       payload =
         build_rpc_payload(
