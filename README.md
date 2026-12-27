@@ -16,7 +16,7 @@ Registered via Discourse's official `register_mcp_tool` / `DiscourseMcp::Registr
 
 ### 2. Staff One-Click Push to CocoBook Docs Human Review Queue
 
-On eligible public `Solved` topics (non-private, non-`ai-noindex`, non-`ai-doc-synced`), staff users see a **推送到酷可文档审核队列** action button above the topic footer:
+On eligible public `Solved` topics (non-private, non-`ai-noindex`, non-`ai-doc-synced`), staff users see a **推送到青册文档审核队列** action button above the topic footer:
 
 - `GET /cyberforums-ai-native/topics/:topic_id/doc-proposal-preview.json` (staff-only): Validates topic eligibility, deterministically redacts emails (`[redacted-email]`), mainland China mobile numbers (`[redacted-phone]`), IPv4 addresses (`[redacted-ip]`), and common secrets/tokens (`[redacted-secret]`), strips Emoji, and generates a 7-section CocoBook troubleshooting Markdown draft.
 - `POST /cyberforums-ai-native/topics/:topic_id/doc-proposal.json` (staff-only): Re-validates eligibility and runs a second-pass redaction defense before calling `https://mcp.cocobook.com/v1/docs/agent` (`docs_agent_submit_proposal`) with **hardcoded `auto_apply: false`**. On success, tags the topic with `ai-doc-candidate` and stores `topic.custom_fields["cocobook_proposal_id"]`.

@@ -212,7 +212,7 @@ module DiscourseCyberforumsAiNative
         "## 风险提示",
         "",
         "- 本草稿已由系统自动脱敏（累计脱敏 #{total_redactions} 处：邮箱 #{redactions[:email]}、手机号 #{redactions[:phone]}、IP #{redactions[:ip]}、密钥 #{redactions[:secret]}）。",
-        "- 所有提案固定以 `auto_apply=false` 进入酷可文档人工 Diff 审核队列，发布前请再次核查是否存在残留的域名、账号或内部配置。",
+        "- 所有提案固定以 `auto_apply=false` 进入青册文档人工 Diff 审核队列，发布前请再次核查是否存在残留的域名、账号或内部配置。",
         "",
         "## 来源与版本",
         "",
